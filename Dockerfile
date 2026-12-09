@@ -1,26 +1,26 @@
-# Usamos Python 3.11
-FROM python:3.11-slim-bullseye
+# Python 3.12 (la misma versión del CI) sobre Debian 12 «bookworm».
+# Debian 11 «bullseye» ya no tiene soporte y sus paquetes de seguridad
+# devuelven 404, lo que rompía el apt-get install.
+FROM python:3.12-slim-bookworm
 
 # Configuración básica de Python
-ENV PYTHONDONTWRITEBYTECODE 1
-ENV PYTHONUNBUFFERED 1
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
 
 # INSTALAMOS DEPENDENCIAS DEL SISTEMA (CRÍTICO PARA WEASYPRINT)
+# El Python de la imagen está en /usr/local, así que no hacen falta los
+# paquetes python3-* de Debian.
 RUN apt-get update && apt-get install -y \
     build-essential \
     libpq-dev \
-    python3-dev \
-    python3-pip \
-    python3-setuptools \
-    python3-wheel \
-    python3-cffi \
     libcairo2 \
     libpango-1.0-0 \
     libpangocairo-1.0-0 \
-    libgdk-pixbuf2.0-0 \
+    libgdk-pixbuf-2.0-0 \
     libffi-dev \
     shared-mime-info \
-    && apt-get clean
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
