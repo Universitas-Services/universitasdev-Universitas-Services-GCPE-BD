@@ -35,9 +35,9 @@ CATALOGO_PREGUNTAS = {
     },
     "caaue5_publicacion_llamado_ente": {
         "numero": "5",
-        "pregunta": "¿El expediente de contrataciones incluyó la publicación del llamado en el portal web del órgano u ente?",
+        "pregunta": "¿El expediente de contrataciones incluyó la publicación del llamado en el portal web del órgano o ente?",
         "puntos": 5,
-        "condicion_error": "Se evidenció que no contiene la publicación del llamado en el portal web del órgano u ente.",
+        "condicion_error": "Se evidenció que no contiene la publicación del llamado en el portal web del órgano o ente.",
         "criterio_legal": "Artículos 19, 20, 79, 80 LCP; 32.5, 103, RLCP; 31, 32 LOPA; 6 LCC; 38.5, 91.1.9 LOCGR; 34 (2) NORMAS DE CONTROL INTERNO SUNAI.",
     },
     "caaue6_incluye_registro_adquirientes": {
@@ -91,17 +91,17 @@ CATALOGO_PREGUNTAS = {
     },
     "caaue13_incluye_certificado_snc": {
         "numero": "13",
-        "pregunta": "¿El expediente de contrataciones agregó certificado de la calificación de los oferentes del SNC?",
+        "pregunta": "¿El expediente de contrataciones agregó el certificado de la calificación de los oferentes del SNC?",
         "puntos": 3,
         "condicion_error": "Se evidenció que no contiene el certificado de la calificación de los oferentes del SNC.",
         "criterio_legal": "Artículos 19, 20, 42.2 LCP; 32.13 RLCP; 31, 32 LOPA; 6 LCC; 38.5.91.1.9.29 LOCGR; 34 (2) NORMAS DE CONTROL INTERNO SUNAI.",
     },
     "caaue14_incluye_solvencias": {
         "numero": "14",
-        "pregunta": "¿El expediente de contrataciones incorporó las Solvencias requeridas (banavih, laboral, ivss, inces)?",
+        "pregunta": "¿El expediente de contrataciones incorporó las solvencias requeridas (BANAVIH, laboral, IVSS, INCES)?",
         "puntos": 5,
-        "condicion_error": "Se constató que no contiene las Solvencias requeridas (banavih, laboral, ivss, inces).",
-        "criterio_legal": "Artículos 19, 20 LCP; 32.13, 127 RLCP; 31, 32 LOPA; Resolución No. 8.100 del 29-11-2012 G.O. #40.064 del 04-12-2012, Ministerio del Poder Popular para el Trabajo y Seguridad Social; 6 LCC; 38.5.91.1.9.29 LOCGR; 34 (2) NORMAS DE CONTROL INTERNO SUNAI.",
+        "condicion_error": "Se constató que no contiene las solvencias requeridas (BANAVIH, laboral, IVSS, INCES).",
+        "criterio_legal": "Artículos 19, 20 LCP; 32.13, 127 RLCP; 31, 32 LOPA; Resolución No. 8.100 del 29-11-2012 G.O. N.° 40.064 del 04-12-2012, Ministerio del Poder Popular para el Trabajo y Seguridad Social; 6 LCC; 38.5.91.1.9.29 LOCGR; 34 (2) NORMAS DE CONTROL INTERNO SUNAI.",
     },
     "caaue15_incluye_informe_recomendacion": {
         "numero": "15",
@@ -133,9 +133,9 @@ CATALOGO_PREGUNTAS = {
     },
     "caaue19_incluye_contrato_u_orden": {
         "numero": "19",
-        "pregunta": "¿El expediente de contrataciones incluyó el Contrato, orden de compra u orden de servicio?",
+        "pregunta": "¿El expediente de contrataciones incluyó el contrato, orden de compra u orden de servicio?",
         "puntos": 5,
-        "condicion_error": "Se evidenció que no contiene el Contrato, orden de compra u orden de servicio.",
+        "condicion_error": "Se evidenció que no contiene el contrato, orden de compra u orden de servicio.",
         "criterio_legal": "Artículos 6.32, 19, 20 LCP; 32.12, 132 RLCP; 31, 32 LOPA; 6 LCC; 38.5.91.1.9.29 LOCGR; 34 (2) NORMAS DE CONTROL INTERNO SUNAI.",
     },
     "caaue20_incluye_resp_social": {
@@ -168,7 +168,7 @@ CATALOGO_PREGUNTAS = {
     },
     "caaue24_archivo_custodia": {
         "numero": "24",
-        "pregunta": "¿Se verificó que el archivo y custodia del expediente se realizó en la unidad administrativa financiera del ente contratante, (o en la unidad que corresponda según la normativa interna) cumpliendo con lo dispuesto en el Art. 34, numeral 5 de la normativa aplicable",
+        "pregunta": "¿Se verificó que el archivo y custodia del expediente se realizó en la unidad administrativa financiera del ente contratante, (o en la unidad que corresponda según la normativa interna) cumpliendo con lo dispuesto en el Art. 34, numeral 5 de la normativa aplicable?",
         "puntos": 2,
         "condicion_error": "Se constató que no se verificó que el archivo y custodia del expediente se realizó en la unidad administrativa financiera del ente contratante, (o en la unidad que corresponda según la normativa interna) cumpliendo con lo dispuesto en el Art. 34, numeral 5 de la normativa aplicable.",
         "criterio_legal": "Artículos 32 RLCP; 31, 32 LOPA; 6 LCC; 38.5.91.1.9.29 LOCGR; 34 (5) NORMAS DE CONTROL INTERNO SUNAI.",

@@ -1,0 +1,21 @@
+{% extends "emails/base.html" %}
+
+{% block titulo %}Tu reporte de compliance está listo{% endblock %}
+
+{% block preencabezado %}El reporte de hallazgos va adjunto en PDF.{% endblock %}
+
+{% block contenido %}
+<h2 style="color:#1B456F;margin:0 0 16px;font-size:22px;">Tu reporte de compliance está listo</h2>
+<p style="margin:0 0 8px;">Hola, {{ nombre }}:</p>
+<p style="margin:0 0 24px;">
+  Adjuntamos el reporte de hallazgos de la revisión del expediente {{ codigo }}, realizada el {{ fecha|date:"d/m/Y" }}.
+</p>
+{% include "emails/_adjunto.html" %}
+<p style="margin:0 0 24px;">
+  <strong>Antes de continuar:</strong> revisa cada hallazgo con tu equipo. El reporte orienta tu revisión; la validación final corresponde a las unidades contratantes de tu institución.
+</p>
+{% endblock %}
+
+{% block siguiente_paso %}
+{% include "emails/_siguiente_paso.html" with invitacion_pro="¿Quieres llevar el expediente completo, desde las actividades previas hasta el contrato?" %}
+{% endblock %}

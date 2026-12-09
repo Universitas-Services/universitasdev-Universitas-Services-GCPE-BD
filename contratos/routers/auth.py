@@ -154,7 +154,7 @@ def enviar_codigo_reset(request, payload: PasswordResetRequestSchema):
     CodigoResetPassword.objects.create(user=user, codigo=codigo)
 
     # Enviar correo con el código
-    enviar_correo_codigo_reset(user, codigo)
+    enviar_correo_codigo_reset(user, codigo, OTP_EXPIRACION_MINUTOS)
 
     return {"message": "Si el correo existe, se ha enviado un código de verificación."}
 

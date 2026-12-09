@@ -28,7 +28,7 @@ def generar_compliance_pdf(request, payload: ComplianceSchema):
     pdf_file = HTML(string=html_string).write_pdf()
 
     response = HttpResponse(pdf_file, content_type="application/pdf")
-    nombre_archivo = f"Reporte_Hallazgos_{payload.nomenclatura}.pdf"
+    nombre_archivo = f"Reporte_de_hallazgos_{payload.nomenclatura}.pdf"
     response[
         "Content-Disposition"
     ] = f'attachment; filename="{nombre_archivo}"'  # noqa: E702
@@ -52,12 +52,13 @@ def enviar_compliance_por_email(request, payload: ComplianceSchema):
     html_string = render_to_string("reportes/hallazgos.html", data_context)
     pdf_bytes = HTML(string=html_string).write_pdf()
 
-    nombre_archivo = f"Reporte_Hallazgos_{payload.nomenclatura}.pdf"
+    nombre_archivo = f"Reporte_de_hallazgos_{payload.nomenclatura}.pdf"
 
     enviar_correo_con_pdf(
         user=request.auth,
-        asunto=f"Reporte de Compliance - {payload.nomenclatura}",
-        mensaje_tipo="Reporte de Compliance (Hallazgos)",
+        asunto=f"Tu reporte de compliance {payload.nomenclatura} está listo",
+        plantilla="emails/envio_compliance.html",
+        contexto={"codigo": reporte.nomenclatura, "fecha": reporte.fecha_revision},
         pdf_bytes=pdf_bytes,
         nombre_archivo=nombre_archivo,
         destinatario_email=payload.persona_contacto,

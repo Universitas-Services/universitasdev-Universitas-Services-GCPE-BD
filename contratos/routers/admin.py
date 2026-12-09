@@ -329,12 +329,13 @@ def reenviar_compliance(request, compliance_id: uuid.UUID):
     html_string = render_to_string("reportes/hallazgos.html", data_context)
     pdf_bytes = HTML(string=html_string).write_pdf()
 
-    nombre_archivo = f"Reporte_Hallazgos_{reporte.nomenclatura}.pdf"
+    nombre_archivo = f"Reporte_de_hallazgos_{reporte.nomenclatura}.pdf"
 
     enviar_correo_con_pdf(
         user=user,
-        asunto=f"Reporte de Compliance - {reporte.nomenclatura}",
-        mensaje_tipo="Reporte de Compliance (Hallazgos)",
+        asunto=f"Tu reporte de compliance {reporte.nomenclatura} está listo",
+        plantilla="emails/envio_compliance.html",
+        contexto={"codigo": reporte.nomenclatura, "fecha": reporte.fecha_revision},
         pdf_bytes=pdf_bytes,
         nombre_archivo=nombre_archivo,
         destinatario_email=reporte.persona_contacto,
@@ -362,7 +363,7 @@ def descargar_compliance(request, user_id: int, compliance_id: uuid.UUID):
     html_string = render_to_string("reportes/hallazgos.html", data_context)
     pdf_bytes = HTML(string=html_string).write_pdf()
 
-    nombre_archivo = f"Reporte_Hallazgos_{reporte.nomenclatura}.pdf"
+    nombre_archivo = f"Reporte_de_hallazgos_{reporte.nomenclatura}.pdf"
 
     response = HttpResponse(pdf_bytes, content_type="application/pdf")
     response[
@@ -432,12 +433,13 @@ def reenviar_manual(request, manual_id: uuid.UUID):
     )
     pdf_bytes = HTML(string=html_string).write_pdf()
 
-    nombre_archivo = f"Manual_de_Contrataciones_{manual.siglas_institucion_ente}.pdf"
+    nombre_archivo = f"Manual_de_procedimientos_{manual.siglas_institucion_ente}.pdf"
 
     enviar_correo_con_pdf(
         user=user,
-        asunto=f"Manual de Contrataciones Públicas - {manual.siglas_institucion_ente}",
-        mensaje_tipo="Manual de Normas de Contrataciones",
+        asunto="Tu manual de procedimientos está listo",
+        plantilla="emails/envio_manual.html",
+        contexto={"institucion": manual.nombre_institucion_ente},
         pdf_bytes=pdf_bytes,
         nombre_archivo=nombre_archivo,
         destinatario_email=manual.correo_electronico_manual,
@@ -474,7 +476,7 @@ def descargar_manual(request, user_id: int, manual_id: uuid.UUID):
     )
     pdf_bytes = HTML(string=html_string).write_pdf()
 
-    nombre_archivo = f"Manual_de_Contrataciones_{manual.siglas_institucion_ente}.pdf"
+    nombre_archivo = f"Manual_de_procedimientos_{manual.siglas_institucion_ente}.pdf"
 
     response = HttpResponse(pdf_bytes, content_type="application/pdf")
     response[
