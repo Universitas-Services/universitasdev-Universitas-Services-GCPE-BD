@@ -62,8 +62,9 @@ def enviar_manual_por_email(request, payload: ManualSchema):
 
     enviar_correo_con_pdf(
         user=request.auth,
-        asunto=f"Manual de Contrataciones Públicas - {payload.siglas_institucion_ente}",
-        mensaje_tipo="Manual de Normas de Contrataciones",
+        asunto="Tu manual de procedimientos está listo",
+        plantilla="emails/envio_manual.html",
+        contexto={"institucion": payload.nombre_institucion_ente},
         pdf_bytes=pdf_bytes,
         nombre_archivo=nombre_archivo,
         destinatario_email=payload.correo_electronico_manual,

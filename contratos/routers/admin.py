@@ -333,8 +333,9 @@ def reenviar_compliance(request, compliance_id: uuid.UUID):
 
     enviar_correo_con_pdf(
         user=user,
-        asunto=f"Reporte de Compliance - {reporte.nomenclatura}",
-        mensaje_tipo="Reporte de Compliance (Hallazgos)",
+        asunto=f"Tu reporte de compliance {reporte.nomenclatura} está listo",
+        plantilla="emails/envio_compliance.html",
+        contexto={"codigo": reporte.nomenclatura, "fecha": reporte.fecha_revision},
         pdf_bytes=pdf_bytes,
         nombre_archivo=nombre_archivo,
         destinatario_email=reporte.persona_contacto,
@@ -436,8 +437,9 @@ def reenviar_manual(request, manual_id: uuid.UUID):
 
     enviar_correo_con_pdf(
         user=user,
-        asunto=f"Manual de Contrataciones Públicas - {manual.siglas_institucion_ente}",
-        mensaje_tipo="Manual de Normas de Contrataciones",
+        asunto="Tu manual de procedimientos está listo",
+        plantilla="emails/envio_manual.html",
+        contexto={"institucion": manual.nombre_institucion_ente},
         pdf_bytes=pdf_bytes,
         nombre_archivo=nombre_archivo,
         destinatario_email=manual.correo_electronico_manual,

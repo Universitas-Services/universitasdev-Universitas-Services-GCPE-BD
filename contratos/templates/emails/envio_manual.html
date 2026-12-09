@@ -1,0 +1,21 @@
+{% extends "emails/base.html" %}
+
+{% block titulo %}Tu manual de procedimientos está listo{% endblock %}
+
+{% block preencabezado %}Lo encuentras adjunto en PDF.{% endblock %}
+
+{% block contenido %}
+<h2 style="color:#1B456F;margin:0 0 16px;font-size:22px;">Tu manual de procedimientos está listo</h2>
+<p style="margin:0 0 8px;">Hola, {{ nombre }}:</p>
+<p style="margin:0 0 24px;">
+  Adjuntamos el manual de procedimientos de demostración que generaste para {{ institucion }}, para el concurso abierto de bienes (acto único, apertura única).
+</p>
+{% include "emails/_adjunto.html" %}
+<p style="margin:0 0 24px;">
+  <strong>¿Qué sigue?</strong> Registra a tus proveedores y revisa el cumplimiento de un expediente en ContratarVE Express.
+</p>
+{% endblock %}
+
+{% block siguiente_paso %}
+{% include "emails/_siguiente_paso.html" with invitacion_pro="¿Necesitas gestionar el expediente completo, desde las actividades previas hasta el contrato?" %}
+{% endblock %}

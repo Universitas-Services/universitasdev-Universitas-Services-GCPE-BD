@@ -2,10 +2,13 @@
 
 {% block titulo %}Activa tu cuenta{% endblock %}
 
+{% block preencabezado %}Un clic y empiezas a trabajar.{% endblock %}
+
 {% block contenido %}
-<h2 style="color:#1B456F;margin:0 0 16px;font-size:22px;">¡Bienvenido, {{ nombre }}!</h2>
+<h2 style="color:#1B456F;margin:0 0 16px;font-size:22px;">Activa tu cuenta</h2>
+<p style="margin:0 0 8px;">Hola, {{ nombre }}:</p>
 <p style="margin:0 0 24px;">
-  Tu cuenta ha sido creada exitosamente. Para comenzar a utilizar el sistema, necesitas activar tu cuenta haciendo clic en el botón de abajo:
+  Gracias por registrarte en ContratarVE Express. Para activar tu cuenta, confirma tu correo electrónico.
 </p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
   <tr>
@@ -17,12 +20,12 @@
   </tr>
 </table>
 <p style="color:#718096;font-size:13px;line-height:1.6;margin:0 0 16px;">
-  Si el botón no funciona, copia y pega este enlace en tu navegador:
+  Este enlace vence en {{ vigencia }}. Si el botón no funciona, copia y pega este enlace en tu navegador:
 </p>
 <p style="background-color:#f7fafc;border:1px solid #e2e8f0;border-radius:6px;padding:12px;word-break:break-all;color:#1B456F;font-size:13px;margin:0 0 24px;">
   {{ activation_link }}
 </p>
 <p style="color:#a0aec0;font-size:12px;line-height:1.5;margin:0;">
-  Si no creaste esta cuenta, puedes ignorar este mensaje. El enlace expirará automáticamente.
+  Si no creaste esta cuenta, ignora este correo.
 </p>
 {% endblock %}

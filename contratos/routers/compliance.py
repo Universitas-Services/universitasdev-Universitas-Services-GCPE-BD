@@ -56,8 +56,9 @@ def enviar_compliance_por_email(request, payload: ComplianceSchema):
 
     enviar_correo_con_pdf(
         user=request.auth,
-        asunto=f"Reporte de Compliance - {payload.nomenclatura}",
-        mensaje_tipo="Reporte de Compliance (Hallazgos)",
+        asunto=f"Tu reporte de compliance {payload.nomenclatura} está listo",
+        plantilla="emails/envio_compliance.html",
+        contexto={"codigo": reporte.nomenclatura, "fecha": reporte.fecha_revision},
         pdf_bytes=pdf_bytes,
         nombre_archivo=nombre_archivo,
         destinatario_email=payload.persona_contacto,
