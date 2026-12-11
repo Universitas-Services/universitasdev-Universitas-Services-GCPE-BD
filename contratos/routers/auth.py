@@ -14,6 +14,7 @@ from django.http import HttpResponseRedirect
 from datetime import timedelta
 import os
 
+from ..auth_backends import buscar_usuario_por_correo
 from ..models import PerfilUsuario, CodigoResetPassword
 from ..schemas import (
     UserRegisterSchema,
@@ -53,7 +54,9 @@ def registrar_usuario(request, payload: UserRegisterSchema):
     porque venció el enlace), se reutiliza con los datos nuevos y se envía
     otro enlace. Las cuentas activas o eliminadas no se tocan.
     """
-    existente = User.objects.filter(email=payload.email).first()
+    # El correo se guarda en minúsculas y se compara sin distinguirlas.
+    correo = payload.email.strip().lower()
+    existente = User.objects.filter(email__iexact=correo).order_by("id").first()
     if existente and not _es_cuenta_sin_confirmar(existente):
         raise HttpError(400, "El correo electrónico ya está registrado")
 
@@ -69,8 +72,8 @@ def registrar_usuario(request, payload: UserRegisterSchema):
                 user.save()
             else:
                 user = User.objects.create(
-                    username=payload.email,
-                    email=payload.email,
+                    username=correo,
+                    email=correo,
                     first_name=payload.first_name,
                     last_name=payload.last_name,
                     password=make_password(payload.password),
@@ -144,13 +147,11 @@ def reenviar_activacion(request, payload: PasswordResetRequestSchema):
     Reenvía el correo de activación de cuenta.
     Usa el mismo schema de email del password-reset (solo necesita el email).
     """
-    try:
-        user = User.objects.get(email=payload.email)
-        # Solo cuentas sin confirmar: una eliminada no debe reactivarse sola.
-        if _es_cuenta_sin_confirmar(user):
-            enviar_correo_activacion(user)
-    except User.DoesNotExist:
-        pass  # No revelamos si el email existe o no
+    user = buscar_usuario_por_correo(payload.email)
+    # Solo cuentas sin confirmar: una eliminada no debe reactivarse sola.
+    # No revelamos si el email existe o no.
+    if user and _es_cuenta_sin_confirmar(user):
+        enviar_correo_activacion(user)
 
     return {
         "message": (
@@ -174,9 +175,8 @@ def enviar_codigo_reset(request, payload: PasswordResetRequestSchema):
     Si el correo no existe, responde igual (por seguridad).
     Invalida cualquier código OTP anterior del mismo usuario.
     """
-    try:
-        user = User.objects.get(email=payload.email)
-    except User.DoesNotExist:
+    user = buscar_usuario_por_correo(payload.email)
+    if user is None:
         # No revelamos si el email existe o no
         return {
             "message": "Si el correo existe, se ha enviado un código de verificación."
@@ -204,9 +204,8 @@ def verificar_codigo_reset(request, payload: VerificarCodigoResetSchema):
     Paso 2: Verifica que el código OTP sea correcto y no haya expirado.
     Si es válido, genera un reset_token (UUID) que se usará en el paso 3.
     """
-    try:
-        user = User.objects.get(email=payload.email)
-    except User.DoesNotExist:
+    user = buscar_usuario_por_correo(payload.email)
+    if user is None:
         raise HttpError(400, "Código inválido o expirado.")
 
     # Buscar el último código OTP no usado para este usuario
@@ -262,7 +261,16 @@ def resetear_password(request, payload: ResetPasswordConTokenSchema):
     # Cambiar la contraseña
     user = registro_otp.user
     user.set_password(payload.new_password)
+    # Quien recibió el código en su correo ya demostró que es suyo: si la
+    # cuenta estaba sin confirmar, queda activada. Antes, cambiar la
+    # contraseña invalidaba el enlace de activación y la cuenta quedaba
+    # bloqueada. Una cuenta eliminada no se reactiva.
+    confirmar = _es_cuenta_sin_confirmar(user)
+    if confirmar:
+        user.is_active = True
     user.save()
+    if confirmar:
+        PerfilUsuario.objects.filter(user=user).update(cuenta_confirmada=True)
 
     # Marcar el código como usado
     registro_otp.usado = True
