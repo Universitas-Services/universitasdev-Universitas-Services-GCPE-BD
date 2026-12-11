@@ -29,6 +29,18 @@ router = Router(tags=["🔐 Autenticación"])
 OTP_EXPIRACION_MINUTOS = 5
 
 
+def _es_cuenta_sin_confirmar(user):
+    """True si la cuenta nunca confirmó su correo.
+
+    No basta con is_active=False: las cuentas eliminadas (soft delete)
+    también lo tienen, y conservan sus datos.
+    """
+    if user.is_active:
+        return False
+    perfil = PerfilUsuario.objects.filter(user=user).first()
+    return perfil is not None and not perfil.cuenta_confirmada
+
+
 # --- REGISTRO (con activación por correo) ---
 @router.post("/auth/register", auth=None)
 def registrar_usuario(request, payload: UserRegisterSchema):
@@ -36,22 +48,37 @@ def registrar_usuario(request, payload: UserRegisterSchema):
     Registro público. Crea Usuario (inactivo) y Perfil.
     Envía un correo con un link para activar la cuenta.
     El usuario NO podrá iniciar sesión hasta que active su cuenta.
+
+    Si el correo pertenece a una cuenta que nunca se confirmó (por ejemplo,
+    porque venció el enlace), se reutiliza con los datos nuevos y se envía
+    otro enlace. Las cuentas activas o eliminadas no se tocan.
     """
-    if User.objects.filter(email=payload.email).exists():
+    existente = User.objects.filter(email=payload.email).first()
+    if existente and not _es_cuenta_sin_confirmar(existente):
         raise HttpError(400, "El correo electrónico ya está registrado")
 
     try:
         with transaction.atomic():
-            user = User.objects.create(
-                username=payload.email,
-                email=payload.email,
-                first_name=payload.first_name,
-                last_name=payload.last_name,
-                password=make_password(payload.password),
-                is_active=False,  # <--- NO puede hacer login hasta activar
-            )
+            if existente:
+                # Al cambiar la contraseña, los enlaces anteriores dejan de
+                # valer: default_token_generator usa el hash de la contraseña.
+                user = existente
+                user.first_name = payload.first_name
+                user.last_name = payload.last_name
+                user.password = make_password(payload.password)
+                user.save()
+            else:
+                user = User.objects.create(
+                    username=payload.email,
+                    email=payload.email,
+                    first_name=payload.first_name,
+                    last_name=payload.last_name,
+                    password=make_password(payload.password),
+                    is_active=False,  # <--- NO puede hacer login hasta activar
+                )
             PerfilUsuario.objects.update_or_create(
-                user=user, defaults={"telefono": payload.telefono}
+                user=user,
+                defaults={"telefono": payload.telefono, "cuenta_confirmada": False},
             )
 
         # Enviar correo de activación (fuera del atomic para no bloquear)
@@ -80,21 +107,31 @@ def activar_cuenta(request, uidb64: str, token: str):
         "FRONTEND_URL", "https://universitas-services-gcpe-hd31lcjin.vercel.app"
     )
 
+    frontend_url = frontend_url.rstrip("/")
+    # Enlace inválido o vencido: el frontend explica cómo pedir uno nuevo.
+    enlace_vencido = HttpResponseRedirect(f"{frontend_url}/login?activated=expired")
+
     try:
         uid = urlsafe_base64_decode(uidb64).decode()
         user = User.objects.get(pk=uid)
     except (TypeError, ValueError, User.DoesNotExist):
-        raise HttpError(400, "Link de activación inválido")
+        return enlace_vencido
 
     if user.is_active:
         # Ya estaba activada, redirigir al login
         return HttpResponseRedirect(f"{frontend_url}/login?activated=already")
 
     if not default_token_generator.check_token(user, token):
-        raise HttpError(400, "El link de activación ha expirado o es inválido")
+        return enlace_vencido
 
-    user.is_active = True
-    user.save()
+    # Una cuenta eliminada (soft delete) no se reactiva con un enlace viejo.
+    if not _es_cuenta_sin_confirmar(user):
+        return enlace_vencido
+
+    with transaction.atomic():
+        user.is_active = True
+        user.save()
+        PerfilUsuario.objects.filter(user=user).update(cuenta_confirmada=True)
 
     # Redirigir al login del frontend con parámetro de éxito
     return HttpResponseRedirect(f"{frontend_url}/login?activated=true")
@@ -109,7 +146,8 @@ def reenviar_activacion(request, payload: PasswordResetRequestSchema):
     """
     try:
         user = User.objects.get(email=payload.email)
-        if not user.is_active:
+        # Solo cuentas sin confirmar: una eliminada no debe reactivarse sola.
+        if _es_cuenta_sin_confirmar(user):
             enviar_correo_activacion(user)
     except User.DoesNotExist:
         pass  # No revelamos si el email existe o no
