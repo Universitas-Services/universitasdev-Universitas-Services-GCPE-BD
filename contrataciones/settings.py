@@ -94,6 +94,9 @@ DATABASES = {
 
 
 # Password validation
+# El login acepta el correo sin distinguir mayúsculas (ver contratos/auth_backends.py).
+AUTHENTICATION_BACKENDS = ["contratos.auth_backends.CorreoSinMayusculasBackend"]
+
 AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",

@@ -12,7 +12,13 @@ from ninja import Router, Schema
 from ninja_jwt.authentication import JWTAuth
 from ninja.errors import HttpError
 from django.contrib.auth.models import User
-from ..models import Proveedor, ComplianceExpediente, ManualConfiguracion, NotaCRM
+from ..models import (
+    Proveedor,
+    ComplianceExpediente,
+    ManualConfiguracion,
+    NotaCRM,
+    PerfilUsuario,
+)
 from ..schemas import (
     UsuarioAdminOut,
     UsuarioAdminPaginadoOut,
@@ -236,6 +242,8 @@ def activar_usuario_pasivamente(request, user_id: int):
 
     usuario_objetivo.is_active = True
     usuario_objetivo.save()
+    # Si el admin la activa, la cuenta queda confirmada.
+    PerfilUsuario.objects.filter(user=usuario_objetivo).update(cuenta_confirmada=True)
 
     return {"message": f"Usuario {usuario_objetivo.email} reactivado correctamente"}
 

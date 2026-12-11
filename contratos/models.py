@@ -14,6 +14,12 @@ class PerfilUsuario(models.Model):
     nombre_institucion_ente = models.CharField(
         max_length=255, verbose_name="Institución"
     )
+    # Distingue una cuenta que nunca confirmó su correo de una eliminada:
+    # las dos tienen user.is_active=False. Una cuenta sin confirmar se puede
+    # volver a registrar con el mismo correo.
+    cuenta_confirmada = models.BooleanField(
+        default=True, verbose_name="Correo confirmado"
+    )
 
     def __str__(self):
         return f"{self.user.username} - {self.cargo}"
